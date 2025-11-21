@@ -1,0 +1,334 @@
+"""
+Automates Part 2 of the text identification assignment by downloading
+Project Gutenberg books for six authors, producing visualizations, and
+running a small suite of classifiers on "similar" and "different" subsets
+of authors.
+
+The script intentionally keeps defaults simple so it can be run in a
+single command:
+
+    python part2_pipeline.py
+
+Outputs include PNG visualizations and a JSON summary of the experiment
+settings and accuracies.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, Iterable, List, Sequence, Tuple
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.decomposition import TruncatedSVD
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, pairwise_distances
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import normalize
+from sklearn.svm import LinearSVC
+
+DATA_ROOT = Path("part2_data")
+REPORT_ROOT = Path("reports")
+TRAINING_BOOKS = 4
+
+# Chosen authors (must each have >= 5 books). Each list stores tuples of
+# (Project Gutenberg book id, short title).
+AUTHORS: Dict[str, List[Tuple[int, str]]] = {
+    "charles_dickens": [
+        (98, "Great Expectations"),
+        (580, "David Copperfield"),
+        (1392, "A Tale of Two Cities"),
+        (1400, "Bleak House"),
+        (786, "A Christmas Carol"),
+    ],
+    "mark_twain": [
+        (76, "Tom Sawyer"),
+        (74, "Huckleberry Finn"),
+        (3176, "Innocents Abroad"),
+        (245, "A Connecticut Yankee"),
+        (1837, "The Prince and the Pauper"),
+    ],
+    "oscar_wilde": [
+        (174, "The Picture of Dorian Gray"),
+        (1023, "The Happy Prince"),
+        (20840, "De Profundis"),
+        (14522, "An Ideal Husband"),
+        (778, "The Importance of Being Earnest"),
+    ],
+    "arthur_conan_doyle": [
+        (1661, "Sherlock Holmes: Adventures"),
+        (2097, "The Hound of the Baskervilles"),
+        (244, "A Study in Scarlet"),
+        (834, "The Sign of the Four"),
+        (108, "The Lost World"),
+    ],
+    "h_g_wells": [
+        (36, "The Time Machine"),
+        (159, "Island of Doctor Moreau"),
+        (5230, "The Invisible Man"),
+        (105, "The War of the Worlds"),
+        (1599, "The First Men in the Moon"),
+    ],
+    "louisa_may_alcott": [
+        (514, "Little Women"),
+        (34993, "Little Men"),
+        (37106, "Jo's Boys"),
+        (34994, "Eight Cousins"),
+        (3795, "Flower Fables"),
+    ],
+}
+
+
+@dataclass
+class Dataset:
+    train_texts: List[str]
+    train_labels: List[str]
+    test_texts: List[str]
+    test_labels: List[str]
+
+
+@dataclass
+class ExperimentResult:
+    authors: List[str]
+    accuracies: Dict[str, float]
+
+
+URL_PATTERNS = (
+    "https://www.gutenberg.org/files/{id}/{id}-0.txt",
+    "https://www.gutenberg.org/files/{id}/{id}-8.txt",
+    "https://www.gutenberg.org/files/{id}/{id}.txt",
+    "https://www.gutenberg.org/cache/epub/{id}/pg{id}.txt",
+)
+
+
+def gutenberg_urls(book_id: int) -> Iterable[str]:
+    for pattern in URL_PATTERNS:
+        yield pattern.format(id=book_id)
+
+
+def download_book(book_id: int, destination: Path) -> None:
+    if destination.exists():
+        return
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    last_error: Exception | None = None
+
+    for url in gutenberg_urls(book_id):
+        try:
+            request = Request(url, headers={"User-Agent": "cs5580-text-id-bot"})
+            with urlopen(request) as response, destination.open("wb") as handle:
+                handle.write(response.read())
+            return
+        except (HTTPError, URLError) as error:  # pragma: no cover - network variability
+            last_error = error
+            continue
+
+    error_message = f"Unable to download book {book_id}; last error: {last_error}"
+    raise RuntimeError(error_message)
+
+
+def ensure_corpus(data_root: Path) -> None:
+    for author, books in AUTHORS.items():
+        for book_id, _ in books:
+            target = data_root / author / f"{book_id}.txt"
+            download_book(book_id, target)
+
+
+def read_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="ignore")
+
+
+def load_dataset(data_root: Path) -> Dataset:
+    train_texts: List[str] = []
+    train_labels: List[str] = []
+    test_texts: List[str] = []
+    test_labels: List[str] = []
+
+    for author, books in AUTHORS.items():
+        training_slice = books[:TRAINING_BOOKS]
+        test_slice = books[TRAINING_BOOKS:TRAINING_BOOKS + 1]
+
+        for book_id, _ in training_slice:
+            path = data_root / author / f"{book_id}.txt"
+            train_texts.append(read_text(path))
+            train_labels.append(author)
+
+        test_id, _ = test_slice[0]
+        test_path = data_root / author / f"{test_id}.txt"
+        test_texts.append(read_text(test_path))
+        test_labels.append(author)
+
+    return Dataset(train_texts, train_labels, test_texts, test_labels)
+
+
+def build_vectorizer(max_features: int = 8000) -> TfidfVectorizer:
+    return TfidfVectorizer(
+        stop_words="english",
+        ngram_range=(1, 2),
+        max_features=max_features,
+    )
+
+
+def plot_embeddings(matrix, labels: Sequence[str], output: Path, title: str) -> None:
+    reducer = TruncatedSVD(n_components=2, random_state=42)
+    reduced = reducer.fit_transform(matrix)
+
+    plt.figure(figsize=(9, 6))
+    unique_labels = sorted(set(labels))
+    colors = plt.cm.get_cmap("tab10", len(unique_labels))
+
+    for index, label in enumerate(unique_labels):
+        mask = [idx for idx, value in enumerate(labels) if value == label]
+        plt.scatter(
+            reduced[mask, 0],
+            reduced[mask, 1],
+            c=[colors(index)],
+            label=label.replace("_", " "),
+            alpha=0.7,
+        )
+
+    plt.title(title)
+    plt.xlabel("Component 1")
+    plt.ylabel("Component 2")
+    plt.legend()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    plt.tight_layout()
+    plt.savefig(output, dpi=200)
+    plt.close()
+
+
+def compute_author_order(matrix, labels: Sequence[str]) -> List[str]:
+    authors = sorted(set(labels))
+    centroids = []
+    for author in authors:
+        mask = [idx for idx, label in enumerate(labels) if label == author]
+        centroid = np.asarray(matrix[mask].mean(axis=0)).ravel()
+        centroids.append(centroid)
+
+    centroid_matrix = normalize(np.vstack(centroids))
+    distances = pairwise_distances(centroid_matrix, metric="cosine")
+    mean_distances = distances.mean(axis=1)
+
+    paired = sorted(zip(authors, mean_distances), key=lambda pair: pair[1])
+    return [author for author, _ in paired]
+
+
+def subset_dataset(dataset: Dataset, target_authors: Iterable[str]) -> Dataset:
+    target = set(target_authors)
+    train_texts = [text for text, label in zip(dataset.train_texts, dataset.train_labels) if label in target]
+    train_labels = [label for label in dataset.train_labels if label in target]
+    test_texts = [text for text, label in zip(dataset.test_texts, dataset.test_labels) if label in target]
+    test_labels = [label for label in dataset.test_labels if label in target]
+    return Dataset(train_texts, train_labels, test_texts, test_labels)
+
+
+def evaluate_models(dataset: Dataset, vectorizer: TfidfVectorizer) -> Dict[str, float]:
+    train_vectors = vectorizer.fit_transform(dataset.train_texts)
+    test_vectors = vectorizer.transform(dataset.test_texts)
+
+    models = {
+        "Linear SVM": LinearSVC(random_state=42),
+        "Multinomial NB": MultinomialNB(),
+        "Logistic Regression": LogisticRegression(max_iter=2000, n_jobs=4, multi_class="auto"),
+        "KNN (k=3)": KNeighborsClassifier(n_neighbors=3),
+    }
+
+    scores: Dict[str, float] = {}
+    for name, model in models.items():
+        model.fit(train_vectors, dataset.train_labels)
+        predictions = model.predict(test_vectors)
+        scores[name] = float(accuracy_score(dataset.test_labels, predictions))
+    return scores
+
+
+def summarize_results(similar: ExperimentResult, different: ExperimentResult, output: Path) -> None:
+    summary = {
+        "similar_authors": similar.authors,
+        "similar_accuracies": similar.accuracies,
+        "different_authors": different.authors,
+        "different_accuracies": different.accuracies,
+        "training_books_per_author": TRAINING_BOOKS,
+        "book_ids": {author: [book_id for book_id, _ in books] for author, books in AUTHORS.items()},
+    }
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(summary, indent=2))
+
+
+def run_pipeline(data_dir: Path, report_dir: Path, force_download: bool) -> None:
+    if force_download and data_dir.exists():
+        for path in data_dir.glob("**/*.txt"):
+            path.unlink()
+
+    ensure_corpus(data_dir)
+    dataset = load_dataset(data_dir)
+
+    vectorizer = build_vectorizer()
+    train_vectors = vectorizer.fit_transform(dataset.train_texts)
+
+    overall_plot = report_dir / "part2_overview.png"
+    plot_embeddings(train_vectors, dataset.train_labels, overall_plot, "Part 2 Overview (6 authors)")
+
+    ordered_authors = compute_author_order(train_vectors, dataset.train_labels)
+    similar_authors = ordered_authors[:3]
+    different_authors = ordered_authors[-3:]
+
+    similar_dataset = subset_dataset(dataset, similar_authors)
+    different_dataset = subset_dataset(dataset, different_authors)
+
+    similar_scores = evaluate_models(similar_dataset, build_vectorizer())
+    different_scores = evaluate_models(different_dataset, build_vectorizer())
+
+    similar_plot = report_dir / "part2_similar.png"
+    plot_embeddings(
+        build_vectorizer().fit_transform(similar_dataset.train_texts),
+        similar_dataset.train_labels,
+        similar_plot,
+        "Similar Authors (training set)",
+    )
+
+    different_plot = report_dir / "part2_different.png"
+    plot_embeddings(
+        build_vectorizer().fit_transform(different_dataset.train_texts),
+        different_dataset.train_labels,
+        different_plot,
+        "Different Authors (training set)",
+    )
+
+    similar_result = ExperimentResult(similar_authors, similar_scores)
+    different_result = ExperimentResult(different_authors, different_scores)
+    summary_path = report_dir / "part2_results.json"
+    summarize_results(similar_result, different_result, summary_path)
+
+    print("Similar authors:", ", ".join(similar_authors))
+    print("Similar accuracies:")
+    for name, score in similar_scores.items():
+        print(f"  {name}: {score:.3f}")
+
+    print("\nDifferent authors:", ", ".join(different_authors))
+    print("Different accuracies:")
+    for name, score in different_scores.items():
+        print(f"  {name}: {score:.3f}")
+
+    print(f"\nVisualizations saved to {report_dir}")
+    print(f"Summary saved to {summary_path}")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run Part 2 text identification workflow")
+    parser.add_argument("--data-dir", type=Path, default=DATA_ROOT, help="Where to store downloaded books")
+    parser.add_argument("--report-dir", type=Path, default=REPORT_ROOT, help="Where to write plots and summary")
+    parser.add_argument("--force-download", action="store_true", help="Redownload all books even if cached")
+    return parser.parse_args()
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    run_pipeline(args.data_dir, args.report_dir, args.force_download)

@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+part2_data/
+reports/

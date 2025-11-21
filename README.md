@@ -214,6 +214,25 @@ python auto_install.py
 Use `--dry-run` to see which libraries are missing before making changes, or point to a custom requirements file with
 `--requirements path/to/requirements.txt`.
 
+## Part 2 automation
+
+Run the bundled pipeline to download six new Gutenberg authors (four books for training, one for testing each), build the visualization, and evaluate four classifiers on both similar and different author subsets:
+
+```
+python part2_pipeline.py
+```
+
+Outputs are written to `reports/` (plots and a JSON summary). Books are cached in `part2_data/`; re-run with `--force-download` to refresh the texts or pass custom `--data-dir`/`--report-dir` paths. The default authors and their book IDs are:
+
+```
+charles_dickens: 98, 580, 1392, 1400, 786
+mark_twain: 76, 74, 3176, 245, 1837
+oscar_wilde: 174, 1023, 20840, 14522, 778
+arthur_conan_doyle: 1661, 2097, 244, 834, 108
+h_g_wells: 36, 159, 5230, 105, 1599
+louisa_may_alcott: 514, 34993, 37106, 34994, 3795
+```
+
 Choose a submission type
 Drag a file here, or click to select a file to uploadDrag a file here, orChoose a file to uploadFile permitted: PDF
 or
