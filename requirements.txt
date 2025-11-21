@@ -1,0 +1,14 @@
+# Core scientific computing stack
+numpy
+pandas
+scikit-learn
+
+# Visualization helpers for recreating figures
+matplotlib
+seaborn
+
+# Text processing utilities
+nltk
+
+# Progress bars for longer preprocessing steps
+tqdm
