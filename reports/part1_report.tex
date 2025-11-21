@@ -1,0 +1,47 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\begin{document}
+\section*{Text Identification: Part 1}
+\subsection*{Training Corpus}
+\begin{itemize}
+\item Austen: Mansfield Park, Northanger Abbey, Persuasion, Pride and Prejudice
+\item Baum: Dorothy and the Wizard in Oz, Ozma of Oz, The Emerald City of Oz, The Wonderful Wizard of Oz
+\item Verne: All Around the Moon, Around the World in 80 Days, From the Earth to the Moon, Journey to the Centre of the Earth
+\end{itemize}
+
+\subsection*{Held-out Evaluation Books}
+\begin{itemize}
+\item Austen: Emma (id=158)
+\item Baum: The Marvelous Land of Oz (id=54)
+\item Verne: Twenty Thousand Leagues Under the Seas (id=103)
+\end{itemize}
+
+\subsection*{Training Projection}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{reports/part1_training.png}
+  \caption{Two-dimensional projection of the TF-IDF vectors using Truncated SVD.}
+\end{figure}
+
+\subsection*{Model Accuracies}
+\begin{tabular}{ll}
+\toprule
+Model & Accuracy \\ 
+\midrule
+Linear SVM & 1.000 \\
+Multinomial NB & 1.000 \\
+Logistic Regression & 1.000 \\
+Random Forest & 1.000 \\
+\bottomrule
+\end{tabular}
+
+\subsection*{Predicted vs. True Labels (Austen, Baum, Verne order)}
+\begin{itemize}
+\item Linear SVM: Austen:Austen, Baum:Baum, Verne:Verne
+\item Multinomial NB: Austen:Austen, Baum:Baum, Verne:Verne
+\item Logistic Regression: Austen:Austen, Baum:Baum, Verne:Verne
+\item Random Forest: Austen:Austen, Baum:Baum, Verne:Verne
+\end{itemize}
+\end{document}

@@ -1,0 +1,69 @@
+{
+  "similar_authors": [
+    "mark_twain",
+    "charles_dickens",
+    "h_g_wells"
+  ],
+  "similar_accuracies": {
+    "Linear SVM": 0.6666666666666666,
+    "Multinomial NB": 0.3333333333333333,
+    "Logistic Regression": 0.6666666666666666,
+    "KNN (k=3)": 0.6666666666666666
+  },
+  "different_authors": [
+    "arthur_conan_doyle",
+    "oscar_wilde",
+    "louisa_may_alcott"
+  ],
+  "different_accuracies": {
+    "Linear SVM": 0.3333333333333333,
+    "Multinomial NB": 0.3333333333333333,
+    "Logistic Regression": 0.3333333333333333,
+    "KNN (k=3)": 0.3333333333333333
+  },
+  "training_books_per_author": 4,
+  "book_ids": {
+    "charles_dickens": [
+      98,
+      580,
+      1392,
+      1400,
+      786
+    ],
+    "mark_twain": [
+      76,
+      74,
+      3176,
+      245,
+      1837
+    ],
+    "oscar_wilde": [
+      174,
+      1023,
+      20840,
+      14522,
+      778
+    ],
+    "arthur_conan_doyle": [
+      1661,
+      2097,
+      244,
+      834,
+      108
+    ],
+    "h_g_wells": [
+      36,
+      159,
+      5230,
+      105,
+      1599
+    ],
+    "louisa_may_alcott": [
+      514,
+      34993,
+      37106,
+      34994,
+      3795
+    ]
+  }
+}

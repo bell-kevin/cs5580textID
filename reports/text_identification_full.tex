@@ -1,0 +1,79 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\begin{document}
+\title{Text Identification Assignment}
+\author{Automated Workflow}
+\date{}
+\maketitle
+
+\section*{Part 1: Verne, Austen, Baum}
+\textbf{Held-out test books}: Austen (Emma, id=158), Baum (The Marvelous Land of Oz, id=54), Verne (Twenty Thousand Leagues Under the Seas, id=103)\\
+
+\textbf{Training projection} is shown in Figure~\ref{fig:part1}.
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{reports/part1_training.png}
+  \caption{TF-IDF projection for the provided corpus.}
+  \label{fig:part1}
+\end{figure}
+
+\textbf{Model accuracies}\\
+\begin{tabular}{ll}
+\toprule
+Model & Accuracy \\ 
+\midrule
+Linear SVM & 1.000 \\
+Multinomial NB & 1.000 \\
+Logistic Regression & 1.000 \\
+Random Forest & 1.000 \\
+\bottomrule
+\end{tabular}
+
+\section*{Part 2: Six-author exploration}
+\subsection*{Overview}
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{reports/part2_overview.png}
+  \caption{Projection of all six authors.}
+\end{figure}
+
+\subsection*{Similar authors}
+Selected authors: mark_twain, charles_dickens, h_g_wells.\\
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{reports/part2_similar.png}
+  \caption{Visualization of similar authors.}
+\end{figure}
+\begin{tabular}{ll}
+\toprule
+Model & Accuracy \\ 
+\midrule
+Linear SVM & 0.667 \\
+Multinomial NB & 0.333 \\
+Logistic Regression & 0.667 \\
+KNN (k=3) & 0.667 \\
+\bottomrule
+\end{tabular}
+
+\subsection*{Different authors}
+Selected authors: arthur_conan_doyle, oscar_wilde, louisa_may_alcott.\\
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.9\linewidth]{reports/part2_different.png}
+  \caption{Visualization of different authors.}
+\end{figure}
+\begin{tabular}{ll}
+\toprule
+Model & Accuracy \\ 
+\midrule
+Linear SVM & 0.333 \\
+Multinomial NB & 0.333 \\
+Logistic Regression & 0.333 \\
+KNN (k=3) & 0.333 \\
+\bottomrule
+\end{tabular}
+
+\end{document}
