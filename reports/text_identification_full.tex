@@ -5,8 +5,8 @@
 \usepackage{hyperref}
 \begin{document}
 \title{Text Identification Assignment}
-\author{Automated Workflow}
-\date{}
+\author{Kevin Bell}
+\date{Fall 2025}
 \maketitle
 
 \section*{Part 1: Verne, Austen, Baum}
@@ -14,13 +14,14 @@
 
 \textbf{Process and leakage check}: Training vectors were built from the provided ``Training'' corpus only (Austen, Baum, Verne), and the TF--IDF vocabulary and SVD projection were fit on that training matrix. The three Gutenberg evaluation texts were downloaded separately and transformed with the frozen vectorizer, so the 100\% accuracies below reflect a clean held-out evaluation rather than reuse of the training data.\\
 
-\textbf{Training projection} is shown in Figure~\ref{fig:part1}.
+\textbf{Training projection} is shown in Figure 1.
 \begin{figure}[h]
   \centering
   \includegraphics[width=0.9\linewidth]{reports/part1_training.png}
   \caption{TF-IDF projection for the provided corpus.}
   \label{fig:part1}
 \end{figure}
+\newpage
 
 \textbf{Model accuracies}\\
 \begin{tabular}{ll}
