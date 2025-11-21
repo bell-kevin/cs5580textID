@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
+*.pdf
+*.png
 part2_data/
-reports/

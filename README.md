@@ -262,4 +262,12 @@ code in Copilot.
 
 ![Logo of the GiveUpGitHub campaign](https://sfconservancy.org/img/GiveUpGitHub.png)
 
+## Automation notes
+
+Plots (PNG files) are generated locally and ignored by version control. Run the workflows before compiling the LaTeX reports:
+
+- `python part1_workflow.py`
+- `python part2_pipeline.py`
+- `python generate_assignment_report.py`
+
 <p align="right"><a href="#readme-top">back to top</a></p>

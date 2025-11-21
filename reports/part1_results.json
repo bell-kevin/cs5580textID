@@ -1,0 +1,29 @@
+{
+  "train_plot": "reports/part1_training.png",
+  "predictions": {
+    "Linear SVM": "Austen:Austen, Baum:Baum, Verne:Verne",
+    "Multinomial NB": "Austen:Austen, Baum:Baum, Verne:Verne",
+    "Logistic Regression": "Austen:Austen, Baum:Baum, Verne:Verne",
+    "Random Forest": "Austen:Austen, Baum:Baum, Verne:Verne"
+  },
+  "accuracies": {
+    "Linear SVM": 1.0,
+    "Multinomial NB": 1.0,
+    "Logistic Regression": 1.0,
+    "Random Forest": 1.0
+  },
+  "test_books": {
+    "Austen": {
+      "id": 158,
+      "title": "Emma"
+    },
+    "Baum": {
+      "id": 54,
+      "title": "The Marvelous Land of Oz"
+    },
+    "Verne": {
+      "id": 103,
+      "title": "Twenty Thousand Leagues Under the Seas"
+    }
+  }
+}
