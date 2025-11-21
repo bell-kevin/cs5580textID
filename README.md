@@ -2,6 +2,214 @@
 
 # 
 
+
+Skip To Content
+Dashboard
+
+    Kevin Bell
+    Account
+
+Dashboard
+Courses
+Groups
+Calendar
+Inbox
+History
+Kaltura
+My Media
+
+    Help
+
+
+      
+
+
+    CS 5580 ONL Fall 2025 24806Assignments 🎯 Assignment Introduction to Text Identification 
+
+Fall 2025
+
+    Home
+    Announcements
+    Modules
+    Assignments
+    Discussions
+    Quizzes
+    Grades
+    15
+    Syllabus
+    Pages
+    Files
+    People
+    Chat
+    Starfish
+    Course Evaluations
+    Zoom
+    Lucid (Whiteboard)
+    VitalSource Course Materials
+    Simple Syllabus
+    Honorlock
+    Student Resources
+
+🎯 Assignment Introduction to Text Identification
+🎯 Assignment Introduction to Text Identification
+Due: Sun Nov 30, 2025 11:59pmDue: Sun Nov 30, 2025 11:59pm
+Ungraded, 100 Possible Points100 Points Possible
+Attempt
+In Progress
+NEXT UP: Submit Assignment
+Unlimited Attempts Allowed
+Introduction to Text Identification
+
+You will make a report of your findings for text identification.
+
+Part 1 is a known quantity - you will reproduce what I do in the book in chapter 9.
+
+Part 2 is similar, but you will pick your own authors.
+
+ 
+Part 1
+
+You will use data from the following authors:
+
+    Jules Verne (http://www.gutenberg.org/ebooks/author/60 )
+    Jane Austen (http://www.gutenberg.org/ebooks/author/68 )
+    L. Frank Baum (http://www.gutenberg.org/ebooks/author/42)
+
+The following file is a zip of example books of the three authors: Training.zip
+
+Download Training.zip
+
+ 
+Part 1 Visualization:
+
+The idea is to reproduce what I did in the book in Figure 9.1 on page 202.
+
+Explain the steps and process and recreate Figure 9.1 (or something very similar) with the given data (Training.zip).
+
+ 
+
+ 
+Part 1 Prediction:
+
+Now you will use other books from the same authors and see how good the prediction is.
+
+Using the above links (Jules Verne (http://www.gutenberg.org/ebooks/author/60 ), Jane Austen (http://www.gutenberg.org/ebooks/author/68 ), L. Frank Baum (http://www.gutenberg.org/ebooks/author/42 )) read in another book from each of the authors.
+
+For example, after you train on the training set (Training.zip), you will use machine learning algorithms to test another book. For instance, after you train your algorithms, you read in another Jane Austen book that is not in the training set. How well did the machine learning algorithms perform?
+
+You will use *at least* four algorithms for identifying the given text. The following are required:
+
+    Naïve Bayes
+    SVM (Support Vector Machine)
+
+You will then use *at least* two other algorithms when identifying the text. At the end, you should have at least 4 distinct algorithms that you use.
+
+Report the following:
+
+    Which books did you test with? (You need at least one per author that is not in the training set.)
+    How did the different algorithms perform? (For example, you read in another Jane Austen book, did the algorithms correctly predict that it is a Jane Austen book?)
+
+For Part 1, you should get high accuracy. You will most likely get 100% accuracy (or close to it).
+
+ 
+Part 2
+
+Choose 6 different authors for Gutenberg that have at least five books each, and then repeat the process. (Four books for training and one book for predicting).
+
+ 
+Part 2 Visualization
+
+Using only four books for the authors that you chose, visualize the books (like in Figure 9.2).
+
+After you have visualized the authors, choose three authors that are most similar and three authors that are most different.
+
+In other words, the "similar" authors have points in the visualization that overlap and are close together.
+
+and "different" authors have points in the visualization that do NOT overlap and are far apart.
+
+ 
+
+You may not get results that are too good. For example, you might find that all six authors are very similar or that they are all very different. Just work with what you have.
+Part 2 Prediction - Similiar
+
+Repeat "Part 1 Prediction" but use the new authors that are similar to each other. Use the same machine learning algorithms that you used in part 1.
+Part 2 Prediction - Different
+
+Repeat "Part 1 Prediction" but use the new authors that are different from each other. Use the same machine learning algorithms that you used in part 1.
+
+Your results will vary based on which authors you choose.
+
+Submission
+
+Please upload your report, a PDF, by the due date.
+Text Identification Rubric		
+Text Identification Rubric
+Criteria	Ratings	Pts
+Part I Visualization - similar to Figure 9.2
+	
+20 pts
+Full Marks
+10 pts
+Close, but something is wrong.
+0 pts
+No Marks
+	
+/ 20 pts
+Part I Prediction - you report the name of the files, you report the ML algorithms, and you report your accuracies.
+	
+20 pts
+Full Marks
+10 pts
+A few things are missing or your accuracy is just bad.
+6 pts
+Most details are missing.
+0 pts
+No Marks
+	
+/ 20 pts
+Part 2 Visualization - similar to Figure 9.2
+	
+20 pts
+Full Marks
+10 pts
+Close, but something is wrong.
+0 pts
+No Marks
+	
+/ 20 pts
+Part 2 Prediction (Similar) - you report the name of the files, you report the ML algorithms, and you report your accuracies.
+	
+20 pts
+All three correct.
+13.33 pts
+A few things are missing.
+6.67 pts
+Most details are missing.
+0 pts
+No Marks
+	
+/ 20 pts
+Part 2 Prediction (Different) - you report the name of the files, you report the ML algorithms, and you report your accuracies.
+	
+20 pts
+4 or more algorithms
+10.4 pts
+A few things are missing
+5.6 pts
+Most details are missing.
+0 pts
+1 algorithm
+	
+/ 20 pts
+Total Points: 0
+
+Choose a submission type
+Drag a file here, or click to select a file to uploadDrag a file here, orChoose a file to uploadFile permitted: PDF
+or
+ 
+Alternative formats
+
+
 --------------------------------------------------------------------------------------------------------------------------
 == We're Using GitHub Under Protest ==
 
