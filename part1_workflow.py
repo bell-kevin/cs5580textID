@@ -257,24 +257,32 @@ Model & Accuracy \\\\
     output_tex.write_text(latex)
 
 
-def main() -> None:
-    train_dataset = load_training_corpus(TRAINING_ROOT)
-    test_dataset = load_test_corpus(TEST_ROOT)
+def run_workflow(
+    training_root: Path = TRAINING_ROOT,
+    test_root: Path = TEST_ROOT,
+    report_root: Path = REPORT_ROOT,
+) -> None:
+    train_dataset = load_training_corpus(training_root)
+    test_dataset = load_test_corpus(test_root)
 
     vectorizer = build_vectorizer()
     train_vectors = vectorizer.fit_transform(train_dataset.texts)
 
-    plot_path = REPORT_ROOT / "part1_training.png"
+    plot_path = report_root / "part1_training.png"
     plot_training_projection(train_vectors, train_dataset.labels, plot_path)
 
     evaluation = evaluate_models(train_dataset, test_dataset)
 
-    save_results(plot_path, evaluation, REPORT_ROOT / "part1_results.json")
-    build_text_report(plot_path, evaluation, REPORT_ROOT / "part1_report.tex")
+    save_results(plot_path, evaluation, report_root / "part1_results.json")
+    build_text_report(plot_path, evaluation, report_root / "part1_report.tex")
 
     print("Part 1 training projection saved to", plot_path)
-    print("Part 1 metrics saved to", REPORT_ROOT / "part1_results.json")
-    print("Part 1 LaTeX report saved to", REPORT_ROOT / "part1_report.tex")
+    print("Part 1 metrics saved to", report_root / "part1_results.json")
+    print("Part 1 LaTeX report saved to", report_root / "part1_report.tex")
+
+
+def main() -> None:
+    run_workflow()
 
 
 if __name__ == "__main__":
