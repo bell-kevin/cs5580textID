@@ -203,6 +203,17 @@ Most details are missing.
 / 20 pts
 Total Points: 0
 
+## Environment setup
+
+Run the included helper to automatically install the Python dependencies required for the text identification examples:
+
+```
+python auto_install.py
+```
+
+Use `--dry-run` to see which libraries are missing before making changes, or point to a custom requirements file with
+`--requirements path/to/requirements.txt`.
+
 Choose a submission type
 Drag a file here, or click to select a file to uploadDrag a file here, orChoose a file to uploadFile permitted: PDF
 or
