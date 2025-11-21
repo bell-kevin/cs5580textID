@@ -214,6 +214,18 @@ python auto_install.py
 Use `--dry-run` to see which libraries are missing before making changes, or point to a custom requirements file with
 `--requirements path/to/requirements.txt`.
 
+## Run everything at once
+
+Trigger the Part 1 and Part 2 workflows back-to-back with a single command. The script produces the plots, JSON summaries, and
+LaTeX source files but leaves PDF generation to you:
+
+```
+python run_all_workflows.py
+```
+
+Use `--force-download` to refresh the Part 2 corpus or point to custom locations with `--part1-*` and `--part2-*` flags. Add
+`--skip-part1` or `--skip-part2` if you only need one half of the workflow.
+
 ## Part 2 automation
 
 Run the bundled pipeline to download six new Gutenberg authors (four books for training, one for testing each), build the visualization, and evaluate four classifiers on both similar and different author subsets:
