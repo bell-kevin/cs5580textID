@@ -25,6 +25,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
 import numpy as np
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -147,14 +148,21 @@ def read_text(path: Path) -> str:
 
 
 def strip_gutenberg_boilerplate(text: str) -> str:
-    start_pattern = re.compile(r"\*\*\*\s*START OF (THIS|THE) PROJECT GUTENBERG", re.IGNORECASE)
-    end_pattern = re.compile(r"\*\*\*\s*END OF (THIS|THE) PROJECT GUTENBERG", re.IGNORECASE)
+    start_pattern = re.compile(
+        r"\*\*\*\s*START OF (THIS|THE) PROJECT GUTENBERG EBOOK", re.IGNORECASE
+    )
+    end_pattern = re.compile(
+        r"\*\*\*\s*END OF (THIS|THE) PROJECT GUTENBERG EBOOK", re.IGNORECASE
+    )
 
     start_match = start_pattern.search(text)
     end_match = end_pattern.search(text)
 
     if start_match and end_match:
-        return text[start_match.end() : end_match.start()]
+        start_index = text.find("\n", start_match.end())
+        start_index = start_index + 1 if start_index != -1 else start_match.end()
+        return text[start_index:end_match.start()]
+
     return text
 
 
@@ -228,26 +236,54 @@ def tokenize_sentence(text: str, max_words: int = 11) -> List[str]:
 
 
 def plot_bigram_sentence(words: Sequence[str], title: str, ax) -> None:
-    ax.set_title(title)
+    ax.set_title(title, fontsize=12, pad=18)
     x_positions = list(range(len(words)))
-    y_word = 1.0
+    y_word = 1.05
     y_bigram = 0.2
+    box_width = 0.95
+    box_height = 0.5
 
     for x, word in zip(x_positions, words):
-        ax.text(x, y_word, word, ha="center", va="bottom", fontsize=11, bbox=dict(facecolor="#f4f4f4", edgecolor="#333", boxstyle="round,pad=0.3"))
+        rect = Rectangle(
+            (x - box_width / 2, y_word - box_height / 2),
+            box_width,
+            box_height,
+            linewidth=1.4,
+            edgecolor="#333333",
+            facecolor="white",
+            joinstyle="round",
+        )
+        ax.add_patch(rect)
+        ax.text(
+            x,
+            y_word,
+            word.upper(),
+            ha="center",
+            va="center",
+            fontsize=11,
+            color="#1f1f1f",
+        )
 
     for idx in range(len(words) - 1):
         start = x_positions[idx]
         end = x_positions[idx + 1]
         midpoint = (start + end) / 2
-        ax.plot([start, end], [y_bigram, y_bigram], color="#005f73", linewidth=2)
-        ax.plot([start, start], [y_bigram, y_bigram + 0.55], color="#005f73", linewidth=1.2)
-        ax.plot([end, end], [y_bigram, y_bigram + 0.55], color="#005f73", linewidth=1.2)
-        label = f"{words[idx]} {words[idx + 1]}"
-        ax.text(midpoint, y_bigram - 0.12, label, ha="center", va="top", fontsize=9, color="#0a9396")
+        ax.plot([start, end], [y_bigram, y_bigram], color="#0a9396", linewidth=2.4)
+        ax.plot([start, start], [y_bigram, y_bigram + 0.65], color="#0a9396", linewidth=1.4)
+        ax.plot([end, end], [y_bigram, y_bigram + 0.65], color="#0a9396", linewidth=1.4)
+        label = f"{words[idx]} {words[idx + 1]}".upper()
+        ax.text(
+            midpoint,
+            y_bigram - 0.14,
+            label,
+            ha="center",
+            va="top",
+            fontsize=9,
+            color="#0a9396",
+        )
 
-    ax.set_xlim(-0.5, len(words) - 0.5)
-    ax.set_ylim(-0.8, 1.6)
+    ax.set_xlim(-0.6, len(words) - 0.4)
+    ax.set_ylim(-0.9, 1.7)
     ax.axis("off")
 
 
