@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Sequence, Tuple
@@ -145,6 +146,18 @@ def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="ignore")
 
 
+def strip_gutenberg_boilerplate(text: str) -> str:
+    start_pattern = re.compile(r"\*\*\*\s*START OF (THIS|THE) PROJECT GUTENBERG", re.IGNORECASE)
+    end_pattern = re.compile(r"\*\*\*\s*END OF (THIS|THE) PROJECT GUTENBERG", re.IGNORECASE)
+
+    start_match = start_pattern.search(text)
+    end_match = end_pattern.search(text)
+
+    if start_match and end_match:
+        return text[start_match.end() : end_match.start()]
+    return text
+
+
 def load_dataset(data_root: Path) -> Dataset:
     train_texts: List[str] = []
     train_labels: List[str] = []
@@ -202,6 +215,55 @@ def plot_embeddings(matrix, labels: Sequence[str], output: Path, title: str) -> 
     plt.tight_layout()
     plt.savefig(output, dpi=200)
     plt.close()
+
+
+def tokenize_sentence(text: str, max_words: int = 11) -> List[str]:
+    cleaned = strip_gutenberg_boilerplate(text)
+    sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+    for sentence in sentences:
+        words = re.findall(r"[A-Za-z']+", sentence)
+        if len(words) >= 6:
+            return words[:max_words]
+    return re.findall(r"[A-Za-z']+", cleaned)[:max_words]
+
+
+def plot_bigram_sentence(words: Sequence[str], title: str, ax) -> None:
+    ax.set_title(title)
+    x_positions = list(range(len(words)))
+    y_word = 1.0
+    y_bigram = 0.2
+
+    for x, word in zip(x_positions, words):
+        ax.text(x, y_word, word, ha="center", va="bottom", fontsize=11, bbox=dict(facecolor="#f4f4f4", edgecolor="#333", boxstyle="round,pad=0.3"))
+
+    for idx in range(len(words) - 1):
+        start = x_positions[idx]
+        end = x_positions[idx + 1]
+        midpoint = (start + end) / 2
+        ax.plot([start, end], [y_bigram, y_bigram], color="#005f73", linewidth=2)
+        ax.plot([start, start], [y_bigram, y_bigram + 0.55], color="#005f73", linewidth=1.2)
+        ax.plot([end, end], [y_bigram, y_bigram + 0.55], color="#005f73", linewidth=1.2)
+        label = f"{words[idx]} {words[idx + 1]}"
+        ax.text(midpoint, y_bigram - 0.12, label, ha="center", va="top", fontsize=9, color="#0a9396")
+
+    ax.set_xlim(-0.5, len(words) - 0.5)
+    ax.set_ylim(-0.8, 1.6)
+    ax.axis("off")
+
+
+def render_bigram_grid(selected_books: List[Tuple[str, Tuple[int, str]]], data_root: Path, output: Path) -> None:
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7))
+    for (author, (book_id, title)), ax in zip(selected_books, axes.flatten()):
+        text = read_text(data_root / author / f"{book_id}.txt")
+        words = tokenize_sentence(text)
+        pretty_author = author.replace("_", " ")
+        plot_bigram_sentence(words, f"{title}\n{pretty_author}", ax)
+
+    fig.suptitle("Bigram visualization for four training books (Figure 9.2 style)", fontsize=14)
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    output.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output, dpi=200)
+    plt.close(fig)
 
 
 def compute_author_order(matrix, labels: Sequence[str]) -> List[str]:
@@ -269,6 +331,15 @@ def run_pipeline(data_dir: Path, report_dir: Path, force_download: bool) -> None
 
     ensure_corpus(data_dir)
     dataset = load_dataset(data_dir)
+
+    bigram_books = [
+        ("charles_dickens", AUTHORS["charles_dickens"][0]),
+        ("mark_twain", AUTHORS["mark_twain"][0]),
+        ("oscar_wilde", AUTHORS["oscar_wilde"][0]),
+        ("h_g_wells", AUTHORS["h_g_wells"][0]),
+    ]
+    bigram_plot = report_dir / "part2_bigrams.png"
+    render_bigram_grid(bigram_books, data_dir, bigram_plot)
 
     vectorizer = build_vectorizer()
     train_vectors = vectorizer.fit_transform(dataset.train_texts)

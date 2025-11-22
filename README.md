@@ -1,6 +1,17 @@
 <a name="readme-top"></a>
 
-# 
+#
+
+
+## Regenerating figures and reports
+
+Binary assets (plots, bigram diagrams, and intermediate JSON results) are not stored in the repository. Run the provided workflows to recreate them locally:
+
+- `python part1_workflow.py` to generate the Part 1 projection, metrics JSON, and LaTeX report in `reports/`.
+- `python part2_pipeline.py` to produce the Part 2 visualizations (including the Figure 9.2-style bigram graphic) and summary JSON in `reports/`.
+- `python run_all_workflows.py` to run both parts back-to-back.
+
+The scripts will download any needed Gutenberg texts automatically into `part1_data/` and `part2_data/`.
 
 
 Skip To Content
