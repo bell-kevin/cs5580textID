@@ -281,17 +281,36 @@ def draw_brace(ax, start: float, end: float, y: float, height: float, upward: bo
     ax.add_patch(brace)
 
 
-def measure_word_spans(words: Sequence[str], font: FontProperties) -> Tuple[List[Tuple[float, float]], float]:
+def measure_word_spans(
+    words: Sequence[str],
+    font: FontProperties,
+    space_scale: float = 1.05,
+    padding_ratio: float = 0.5,
+) -> Tuple[List[Tuple[float, float]], float]:
+    """Compute horizontal spans for words with generous spacing.
+
+    TextPath ignores literal spaces, so the width of "m m" minus "mm" is used
+    to estimate the natural space width. A slight scale-up and symmetric
+    padding give the words extra breathing room and keep the braces aligned to
+    the boundaries of each bigram.
+    """
+
     paired_width = TextPath((0, 0), "m m", prop=font).get_extents().width
-    space = paired_width - TextPath((0, 0), "mm", prop=font).get_extents().width
-    cursor = 0.0
+    space = (paired_width - TextPath((0, 0), "mm", prop=font).get_extents().width) * space_scale
+
+    word_widths = [TextPath((0, 0), word, prop=font).get_extents().width for word in words]
+
     spans: List[Tuple[float, float]] = []
-    for word in words:
-        width = TextPath((0, 0), word, prop=font).get_extents().width
+    cursor = 0.0
+    for width in word_widths:
         spans.append((cursor, cursor + width))
         cursor += width + space
+
     total_width = cursor - space if spans else 0.0
-    return spans, total_width
+    padding = space * padding_ratio
+    padded_spans = [(start + padding, end + padding) for start, end in spans]
+
+    return padded_spans, total_width + padding * 2
 
 
 def plot_bigram_sentence(words: Sequence[str], title: str, ax) -> None:
@@ -301,13 +320,12 @@ def plot_bigram_sentence(words: Sequence[str], title: str, ax) -> None:
     total_width = max(total_width, 1e-6)
     spans = [(start / total_width, end / total_width) for start, end in spans]
 
-    for word, (start, end) in zip(words, spans):
-        center = (start + end) / 2
+    for word, (start, _) in zip(words, spans):
         ax.text(
-            center,
+            start,
             0.0,
             word,
-            ha="center",
+            ha="left",
             va="center",
             fontproperties=font,
             color="#1c1c1c",
