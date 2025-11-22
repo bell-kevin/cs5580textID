@@ -139,9 +139,14 @@ def plot_training_projection(
     annotate: bool = False,
 ) -> None:
     author_styles = {
-        "Austen": {"color": "#a42820", "marker": "^"},
-        "Baum": {"color": "#39745c", "marker": "s"},
-        "Verne": {"color": "#225ea8", "marker": "o"},
+        "Austen": {"color": "#2ca25f", "marker": "+"},
+        "Baum": {"color": "#d32f2f", "marker": "o"},
+        "Verne": {"color": "#1f78b4", "marker": "<"},
+    }
+    display_names = {
+        "Austen": "Jane Austen",
+        "Baum": "L. Frank Baum",
+        "Verne": "Jules Verne",
     }
 
     reducer = PCA(n_components=2, random_state=42)
@@ -165,7 +170,7 @@ def plot_training_projection(
             edgecolor="#2b2b2b",
             linewidths=0.6,
             alpha=0.9,
-            label=author,
+            label=display_names.get(author, author),
         )
 
     if annotate and titles:
@@ -181,7 +186,13 @@ def plot_training_projection(
     ax.set_title("Training Set Projection (PCA)", fontsize=16, pad=14)
     ax.set_xlabel("Component 1", fontsize=12)
     ax.set_ylabel("Component 2", fontsize=12)
-    ax.legend(frameon=True, facecolor="white", edgecolor="#d0d0d0", title="Author")
+    ax.legend(
+        frameon=True,
+        facecolor="white",
+        edgecolor="#d0d0d0",
+        title="Author",
+        loc="upper right",
+    )
     ax.axhline(0, color="#bbbbbb", linewidth=0.8, linestyle="--")
     ax.axvline(0, color="#bbbbbb", linewidth=0.8, linestyle="--")
     output.parent.mkdir(parents=True, exist_ok=True)
