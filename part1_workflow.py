@@ -161,16 +161,22 @@ def plot_training_projection(
     for author in unique_authors:
         mask = [i for i, label in enumerate(labels) if label == author]
         style = author_styles.get(author, {"color": "#444", "marker": "o"})
+        marker = style["marker"]
+        scatter_kwargs = {
+            "c": style["color"],
+            "marker": marker,
+            "s": 80,
+            "linewidths": 0.6,
+            "alpha": 0.9,
+            "label": display_names.get(author, author),
+        }
+        if marker not in {"+", "x", "1", "2", "3", "4"}:
+            scatter_kwargs["edgecolor"] = "#2b2b2b"
+
         ax.scatter(
             reduced[mask, 0],
             reduced[mask, 1],
-            c=style["color"],
-            marker=style["marker"],
-            s=80,
-            edgecolor="#2b2b2b",
-            linewidths=0.6,
-            alpha=0.9,
-            label=display_names.get(author, author),
+            **scatter_kwargs,
         )
 
     if annotate and titles:

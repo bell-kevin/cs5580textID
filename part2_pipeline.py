@@ -298,7 +298,7 @@ def evaluate_models(dataset: Dataset, vectorizer: TfidfVectorizer) -> Dict[str, 
     models = {
         "Linear SVM": LinearSVC(random_state=42),
         "Multinomial NB": MultinomialNB(),
-        "Logistic Regression": LogisticRegression(max_iter=2000, n_jobs=4, multi_class="auto"),
+        "Logistic Regression": LogisticRegression(max_iter=2000, n_jobs=4),
         "KNN (k=3)": KNeighborsClassifier(n_neighbors=3),
     }
 
