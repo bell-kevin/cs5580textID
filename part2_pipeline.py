@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import textwrap
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Sequence, Tuple
@@ -25,7 +26,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
+from matplotlib.font_manager import FontProperties
+from matplotlib.patches import PathPatch
+from matplotlib.path import Path as MplPath
+from matplotlib.textpath import TextPath
 import numpy as np
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -235,55 +239,97 @@ def tokenize_sentence(text: str, max_words: int = 11) -> List[str]:
     return re.findall(r"[A-Za-z']+", cleaned)[:max_words]
 
 
+def draw_brace(ax, start: float, end: float, y: float, height: float, upward: bool) -> None:
+    direction = 1 if upward else -1
+    width = end - start
+    height *= direction
+    mid = (start + end) / 2
+
+    verts = [
+        (start, y),
+        (start, y + height),
+        (start + width * 0.32, y + height),
+        (mid - width * 0.08, y + height * 0.45),
+        (mid, y + height * 0.15),
+        (mid + width * 0.08, y + height * 0.45),
+        (end - width * 0.32, y + height),
+        (end, y + height),
+        (end, y),
+    ]
+
+    codes = [
+        MplPath.MOVETO,
+        MplPath.CURVE3,
+        MplPath.LINETO,
+        MplPath.CURVE3,
+        MplPath.CURVE3,
+        MplPath.CURVE3,
+        MplPath.LINETO,
+        MplPath.CURVE3,
+        MplPath.LINETO,
+    ]
+
+    brace = PathPatch(
+        MplPath(verts, codes),
+        fill=False,
+        linewidth=1.4,
+        color="#2f2f2f",
+        capstyle="round",
+        joinstyle="round",
+        clip_on=True,
+    )
+    ax.add_patch(brace)
+
+
+def measure_word_spans(words: Sequence[str], font: FontProperties) -> Tuple[List[Tuple[float, float]], float]:
+    paired_width = TextPath((0, 0), "m m", prop=font).get_extents().width
+    space = paired_width - TextPath((0, 0), "mm", prop=font).get_extents().width
+    cursor = 0.0
+    spans: List[Tuple[float, float]] = []
+    for word in words:
+        width = TextPath((0, 0), word, prop=font).get_extents().width
+        spans.append((cursor, cursor + width))
+        cursor += width + space
+    total_width = cursor - space if spans else 0.0
+    return spans, total_width
+
+
 def plot_bigram_sentence(words: Sequence[str], title: str, ax) -> None:
-    ax.set_title(title, fontsize=12, pad=18)
-    x_positions = list(range(len(words)))
-    y_word = 1.05
-    y_bigram = 0.2
-    box_width = 0.95
-    box_height = 0.5
+    ax.set_title(title, fontsize=12, pad=16)
+    font = FontProperties(family="serif", size=13)
+    spans, total_width = measure_word_spans(words, font)
+    total_width = max(total_width, 1e-6)
+    spans = [(start / total_width, end / total_width) for start, end in spans]
 
-    for x, word in zip(x_positions, words):
-        rect = Rectangle(
-            (x - box_width / 2, y_word - box_height / 2),
-            box_width,
-            box_height,
-            linewidth=1.4,
-            edgecolor="#333333",
-            facecolor="white",
-            joinstyle="round",
-        )
-        ax.add_patch(rect)
-        ax.text(
-            x,
-            y_word,
-            word.upper(),
-            ha="center",
-            va="center",
-            fontsize=11,
-            color="#1f1f1f",
-        )
+    sentence = " ".join(words)
+    if sentence and sentence[-1].isalpha():
+        sentence += "."
+    wrapped_sentence = textwrap.fill(sentence, width=45)
+    ax.text(
+        0.0,
+        0.05,
+        wrapped_sentence,
+        ha="left",
+        va="center",
+        fontproperties=font.copy().set_size(12),
+        color="#1c1c1c",
+        clip_on=True,
+        transform=ax.transAxes,
+        wrap=True,
+    )
 
-    for idx in range(len(words) - 1):
-        start = x_positions[idx]
-        end = x_positions[idx + 1]
-        midpoint = (start + end) / 2
-        ax.plot([start, end], [y_bigram, y_bigram], color="#0a9396", linewidth=2.4)
-        ax.plot([start, start], [y_bigram, y_bigram + 0.65], color="#0a9396", linewidth=1.4)
-        ax.plot([end, end], [y_bigram, y_bigram + 0.65], color="#0a9396", linewidth=1.4)
-        label = f"{words[idx]} {words[idx + 1]}".upper()
-        ax.text(
-            midpoint,
-            y_bigram - 0.14,
-            label,
-            ha="center",
-            va="top",
-            fontsize=9,
-            color="#0a9396",
-        )
+    top_y = 0.55
+    bottom_y = -0.45
+    brace_height = 0.25
 
-    ax.set_xlim(-0.6, len(words) - 0.4)
-    ax.set_ylim(-0.9, 1.7)
+    for idx, (start, _) in enumerate(spans[:-1]):
+        _, end = spans[idx + 1]
+        upward = idx % 2 == 0
+        y = top_y if upward else bottom_y
+        draw_brace(ax, start, end, y, brace_height, upward)
+
+    ax.set_xlim(-0.05, 1.05)
+    ax.set_ylim(-1.0, 1.0)
     ax.axis("off")
 
 
