@@ -121,6 +121,10 @@ Part 2 Visualization
 
 Using only four books for the authors that you chose, visualize the books (like in Figure 9.2).
 
+Figure 9.2 in the textbook is not a scatter plot of authors; it depicts how every bigram (2-gram) is extracted from a single sentence, as shown below. Use this layout as the reference for what "Figure 9.2" means in the assignment text.
+
+![Textbook Figure 9.2 showing all bigrams for one sentence](reports/figure_9_2.webp)
+
 After you have visualized the authors, choose three authors that are most similar and three authors that are most different.
 
 In other words, the "similar" authors have points in the visualization that overlap and are close together.
