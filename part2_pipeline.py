@@ -301,22 +301,18 @@ def plot_bigram_sentence(words: Sequence[str], title: str, ax) -> None:
     total_width = max(total_width, 1e-6)
     spans = [(start / total_width, end / total_width) for start, end in spans]
 
-    sentence = " ".join(words)
-    if sentence and sentence[-1].isalpha():
-        sentence += "."
-    wrapped_sentence = textwrap.fill(sentence, width=45)
-    ax.text(
-        0.0,
-        0.05,
-        wrapped_sentence,
-        ha="left",
-        va="center",
-        fontproperties=font.copy().set_size(12),
-        color="#1c1c1c",
-        clip_on=True,
-        transform=ax.transAxes,
-        wrap=True,
-    )
+    for word, (start, end) in zip(words, spans):
+        center = (start + end) / 2
+        ax.text(
+            center,
+            0.0,
+            word,
+            ha="center",
+            va="center",
+            fontproperties=font,
+            color="#1c1c1c",
+            clip_on=True,
+        )
 
     top_y = 0.55
     bottom_y = -0.45
