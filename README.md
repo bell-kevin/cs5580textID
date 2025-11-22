@@ -223,6 +223,9 @@ LaTeX source files but leaves PDF generation to you:
 python run_all_workflows.py
 ```
 
+The generated plots (for example, `reports/part1_training.png`) are ignored by Git so they are always built locally when you run
+the workflow.
+
 Use `--force-download` to refresh the Part 2 corpus or point to custom locations with `--part1-*` and `--part2-*` flags. Add
 `--skip-part1` or `--skip-part2` if you only need one half of the workflow.
 

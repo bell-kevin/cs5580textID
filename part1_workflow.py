@@ -62,6 +62,7 @@ URL_PATTERNS = (
 class Dataset:
     texts: List[str]
     labels: List[str]
+    titles: List[str] | None = None
 
 
 @dataclass
@@ -102,14 +103,16 @@ def read_text(path: Path) -> str:
 def load_training_corpus(root: Path) -> Dataset:
     texts: List[str] = []
     labels: List[str] = []
+    titles: List[str] = []
 
     for author, files in TRAINING_AUTHORS.items():
         for name in files:
             path = root / author / name
             texts.append(read_text(path))
             labels.append(author)
+            titles.append(path.stem.replace("_", " "))
 
-    return Dataset(texts, labels)
+    return Dataset(texts, labels, titles)
 
 
 def load_test_corpus(root: Path) -> Dataset:
@@ -129,30 +132,62 @@ def build_vectorizer(max_features: int = 6000) -> TfidfVectorizer:
     return TfidfVectorizer(stop_words="english", ngram_range=(1, 2), max_features=max_features)
 
 
-def plot_training_projection(vectors, labels: List[str], output: Path) -> None:
+def plot_training_projection(
+    vectors,
+    labels: List[str],
+    output: Path,
+    titles: List[str] | None = None,
+) -> None:
+    author_styles = {
+        "Austen": {"color": "#a42820", "marker": "^"},
+        "Baum": {"color": "#39745c", "marker": "s"},
+        "Verne": {"color": "#225ea8", "marker": "o"},
+    }
+
     reducer = TruncatedSVD(n_components=2, random_state=42)
     reduced = reducer.fit_transform(vectors)
 
-    plt.figure(figsize=(9, 6))
-    colors = plt.cm.get_cmap("tab10", len(set(labels)))
-    for idx, author in enumerate(sorted(set(labels))):
+    plt.style.use("seaborn-v0_8-whitegrid")
+    fig, ax = plt.subplots(figsize=(10, 7), dpi=200)
+    fig.patch.set_facecolor("#f0f0f0")
+    ax.set_facecolor("#f8f8f8")
+
+    unique_authors = [author for author in TRAINING_AUTHORS.keys() if author in set(labels)]
+    for author in unique_authors:
         mask = [i for i, label in enumerate(labels) if label == author]
-        plt.scatter(
+        style = author_styles.get(author, {"color": "#444", "marker": "o"})
+        ax.scatter(
             reduced[mask, 0],
             reduced[mask, 1],
-            c=[colors(idx)],
-            alpha=0.8,
+            c=style["color"],
+            marker=style["marker"],
+            s=80,
+            edgecolor="#2b2b2b",
+            linewidths=0.6,
+            alpha=0.9,
             label=author,
         )
 
-    plt.title("Part 1 Training Projection (Truncated SVD)")
-    plt.xlabel("Component 1")
-    plt.ylabel("Component 2")
-    plt.legend()
+    if titles:
+        for idx, title in enumerate(titles):
+            ax.text(
+                reduced[idx, 0] + 0.015,
+                reduced[idx, 1] + 0.015,
+                title,
+                fontsize=9,
+                color="#333333",
+            )
+
+    ax.set_title("Training Set Projection (Truncated SVD)", fontsize=16, pad=14)
+    ax.set_xlabel("Component 1", fontsize=12)
+    ax.set_ylabel("Component 2", fontsize=12)
+    ax.legend(frameon=True, facecolor="white", edgecolor="#d0d0d0", title="Author")
+    ax.axhline(0, color="#bbbbbb", linewidth=0.8, linestyle="--")
+    ax.axvline(0, color="#bbbbbb", linewidth=0.8, linestyle="--")
     output.parent.mkdir(parents=True, exist_ok=True)
-    plt.tight_layout()
-    plt.savefig(output, dpi=200)
-    plt.close()
+    fig.tight_layout()
+    fig.savefig(output, facecolor=fig.get_facecolor())
+    plt.close(fig)
 
 
 def evaluate_models(train: Dataset, test: Dataset) -> EvaluationResult:
@@ -269,7 +304,7 @@ def run_workflow(
     train_vectors = vectorizer.fit_transform(train_dataset.texts)
 
     plot_path = report_root / "part1_training.png"
-    plot_training_projection(train_vectors, train_dataset.labels, plot_path)
+    plot_training_projection(train_vectors, train_dataset.labels, plot_path, train_dataset.titles)
 
     evaluation = evaluate_models(train_dataset, test_dataset)
 
