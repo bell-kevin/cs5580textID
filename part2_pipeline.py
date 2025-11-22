@@ -30,6 +30,7 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path as MplPath
 from matplotlib.textpath import TextPath
+from matplotlib.transforms import Affine2D
 import numpy as np
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -240,31 +241,35 @@ def tokenize_sentence(text: str, max_words: int = 11) -> List[str]:
 
 
 def draw_brace(ax, start: float, end: float, y: float, height: float, upward: bool) -> None:
-    direction = 1 if upward else -1
-    width = end - start
-    height *= direction
+    if not upward:
+        height = -height
+
     mid = (start + end) / 2
+    width = end - start
+
+    curl = width * 0.18
+    inner = width * 0.08
 
     verts = [
         (start, y),
-        (start, y + height),
-        (start + width * 0.32, y + height),
-        (mid - width * 0.08, y + height * 0.45),
-        (mid, y + height * 0.15),
-        (mid + width * 0.08, y + height * 0.45),
-        (end - width * 0.32, y + height),
-        (end, y + height),
+        (start, y + height * 0.55),
+        (start + curl, y + height),
+        (mid - inner, y + height),
+        (mid, y + height * 0.65),
+        (mid + inner, y + height),
+        (end - curl, y + height),
+        (end, y + height * 0.55),
         (end, y),
     ]
 
     codes = [
         MplPath.MOVETO,
         MplPath.CURVE3,
-        MplPath.LINETO,
         MplPath.CURVE3,
         MplPath.CURVE3,
         MplPath.CURVE3,
-        MplPath.LINETO,
+        MplPath.CURVE3,
+        MplPath.CURVE3,
         MplPath.CURVE3,
         MplPath.LINETO,
     ]
@@ -284,9 +289,9 @@ def draw_brace(ax, start: float, end: float, y: float, height: float, upward: bo
 def measure_word_spans(
     words: Sequence[str],
     font: FontProperties,
-    space_scale: float = 1.05,
-    padding_ratio: float = 0.5,
-) -> Tuple[List[Tuple[float, float]], float]:
+    space_scale: float = 1.2,
+    padding_ratio: float = 0.6,
+) -> Tuple[List[Tuple[float, float]], float, float]:
     """Compute horizontal spans for words with generous spacing.
 
     TextPath ignores literal spaces, so the width of "m m" minus "mm" is used
@@ -310,31 +315,37 @@ def measure_word_spans(
     padding = space * padding_ratio
     padded_spans = [(start + padding, end + padding) for start, end in spans]
 
-    return padded_spans, total_width + padding * 2
+    return padded_spans, total_width + padding * 2, space
 
 
 def plot_bigram_sentence(words: Sequence[str], title: str, ax) -> None:
     ax.set_title(title, fontsize=12, pad=16)
     font = FontProperties(family="serif", size=13)
-    spans, total_width = measure_word_spans(words, font)
+    spans, total_width, space = measure_word_spans(words, font)
     total_width = max(total_width, 1e-6)
-    spans = [(start / total_width, end / total_width) for start, end in spans]
+
+    # Use TextPath to draw the words in the same coordinate system as the
+    # braces so their boundaries align cleanly.
+    sample_path = TextPath((0, 0), "Ag", prop=font)
+    line_height = sample_path.get_extents().height
 
     for word, (start, _) in zip(words, spans):
-        ax.text(
-            start,
-            0.0,
-            word,
-            ha="left",
-            va="center",
-            fontproperties=font,
-            color="#1c1c1c",
-            clip_on=True,
+        text_path = TextPath((0, 0), word, prop=font)
+        bbox = text_path.get_extents()
+        transform = Affine2D().translate(start, -bbox.y0) + ax.transData
+        ax.add_patch(
+            PathPatch(
+                text_path,
+                transform=transform,
+                facecolor="#1c1c1c",
+                edgecolor="none",
+                clip_on=True,
+            )
         )
 
-    top_y = 0.55
-    bottom_y = -0.45
-    brace_height = 0.25
+    top_y = line_height * 1.1
+    bottom_y = -line_height * 0.9
+    brace_height = line_height * 0.75
 
     for idx, (start, _) in enumerate(spans[:-1]):
         _, end = spans[idx + 1]
@@ -342,8 +353,10 @@ def plot_bigram_sentence(words: Sequence[str], title: str, ax) -> None:
         y = top_y if upward else bottom_y
         draw_brace(ax, start, end, y, brace_height, upward)
 
-    ax.set_xlim(-0.05, 1.05)
-    ax.set_ylim(-1.0, 1.0)
+    x_margin = space * 0.8
+    y_margin = line_height * 0.6
+    ax.set_xlim(-x_margin, total_width + x_margin)
+    ax.set_ylim(bottom_y - brace_height - y_margin, top_y + brace_height + y_margin)
     ax.axis("off")
 
 
