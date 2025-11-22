@@ -9,8 +9,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import matplotlib.pyplot as plt
-import numpy as np
-from sklearn.decomposition import TruncatedSVD
+from sklearn.decomposition import PCA
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
@@ -128,8 +127,8 @@ def load_test_corpus(root: Path) -> Dataset:
     return Dataset(texts, labels)
 
 
-def build_vectorizer(max_features: int = 6000) -> TfidfVectorizer:
-    return TfidfVectorizer(stop_words="english", ngram_range=(1, 2), max_features=max_features)
+def build_vectorizer(max_features: int = 3000) -> TfidfVectorizer:
+    return TfidfVectorizer(stop_words="english", ngram_range=(1, 1), max_features=max_features)
 
 
 def plot_training_projection(
@@ -137,6 +136,7 @@ def plot_training_projection(
     labels: List[str],
     output: Path,
     titles: List[str] | None = None,
+    annotate: bool = False,
 ) -> None:
     author_styles = {
         "Austen": {"color": "#a42820", "marker": "^"},
@@ -144,8 +144,8 @@ def plot_training_projection(
         "Verne": {"color": "#225ea8", "marker": "o"},
     }
 
-    reducer = TruncatedSVD(n_components=2, random_state=42)
-    reduced = reducer.fit_transform(vectors)
+    reducer = PCA(n_components=2, random_state=42)
+    reduced = reducer.fit_transform(vectors.toarray())
 
     plt.style.use("seaborn-v0_8-whitegrid")
     fig, ax = plt.subplots(figsize=(10, 7), dpi=200)
@@ -168,7 +168,7 @@ def plot_training_projection(
             label=author,
         )
 
-    if titles:
+    if annotate and titles:
         for idx, title in enumerate(titles):
             ax.text(
                 reduced[idx, 0] + 0.015,
@@ -178,7 +178,7 @@ def plot_training_projection(
                 color="#333333",
             )
 
-    ax.set_title("Training Set Projection (Truncated SVD)", fontsize=16, pad=14)
+    ax.set_title("Training Set Projection (PCA)", fontsize=16, pad=14)
     ax.set_xlabel("Component 1", fontsize=12)
     ax.set_ylabel("Component 2", fontsize=12)
     ax.legend(frameon=True, facecolor="white", edgecolor="#d0d0d0", title="Author")
@@ -270,7 +270,7 @@ def build_text_report(train_plot: Path, result: EvaluationResult, output_tex: Pa
 \\begin{{figure}}[h]
   \\centering
   \\includegraphics[width=0.9\\linewidth]{{{train_plot.as_posix()}}}
-  \\caption{{Two-dimensional projection of the TF-IDF vectors using Truncated SVD.}}
+  \\caption{{Two-dimensional projection of the unigram TF-IDF vectors using PCA.}}
 \\end{{figure}}
 
 \\subsection*{{Model Accuracies}}
