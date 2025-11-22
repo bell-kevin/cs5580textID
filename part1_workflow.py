@@ -139,7 +139,7 @@ def plot_training_projection(
     annotate: bool = False,
 ) -> None:
     author_styles = {
-        "Austen": {"color": "#2ca25f", "marker": "+"},
+        "Austen": {"color": "#2ca25f", "marker": "+", "size": 110, "linewidth": 2.4},
         "Baum": {"color": "#d32f2f", "marker": "o"},
         "Verne": {"color": "#1f78b4", "marker": "<"},
     }
@@ -165,8 +165,8 @@ def plot_training_projection(
         scatter_kwargs = {
             "c": style["color"],
             "marker": marker,
-            "s": 80,
-            "linewidths": 0.6,
+            "s": style.get("size", 80),
+            "linewidths": style.get("linewidth", 0.6),
             "alpha": 0.9,
             "label": display_names.get(author, author),
         }
