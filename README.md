@@ -134,7 +134,7 @@ Using only four books for the authors that you chose, visualize the books (like 
 
 Figure 9.2 in the textbook is not a scatter plot of authors; it depicts how every bigram (2-gram) is extracted from a single sentence, as shown below. Use this layout as the reference for what "Figure 9.2" means in the assignment text.
 
-![Textbook Figure 9.2 showing all bigrams for one sentence](reports/figure_9_2.webp)
+![Textbook Figure 9.2 showing all bigrams for one sentence](reports/part2_bigrams.svg)
 
 After you have visualized the authors, choose three authors that are most similar and three authors that are most different.
 
@@ -238,8 +238,7 @@ LaTeX source files but leaves PDF generation to you:
 python run_all_workflows.py
 ```
 
-The generated plots (for example, `reports/part1_training.png`) are ignored by Git so they are always built locally when you run
-the workflow.
+The generated plots (for example, `reports/part1_training.svg`) are vector-based SVGs so they stay text-friendly in Git.
 
 Use `--force-download` to refresh the Part 2 corpus or point to custom locations with `--part1-*` and `--part2-*` flags. Add
 `--skip-part1` or `--skip-part2` if you only need one half of the workflow.

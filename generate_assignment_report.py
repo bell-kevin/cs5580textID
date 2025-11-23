@@ -7,11 +7,11 @@ from pathlib import Path
 REPORT_ROOT = Path("reports")
 
 PART1_JSON = REPORT_ROOT / "part1_results.json"
-PART1_FIG = REPORT_ROOT / "part1_training.png"
+PART1_FIG = REPORT_ROOT / "part1_training.svg"
 PART2_JSON = REPORT_ROOT / "part2_results.json"
-PART2_OVERVIEW = REPORT_ROOT / "part2_overview.png"
-PART2_SIMILAR = REPORT_ROOT / "part2_similar.png"
-PART2_DIFFERENT = REPORT_ROOT / "part2_different.png"
+PART2_OVERVIEW = REPORT_ROOT / "part2_overview.svg"
+PART2_SIMILAR = REPORT_ROOT / "part2_similar.svg"
+PART2_DIFFERENT = REPORT_ROOT / "part2_different.svg"
 
 
 def load_json(path: Path):
