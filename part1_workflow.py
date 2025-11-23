@@ -320,7 +320,7 @@ def run_workflow(
     vectorizer = build_vectorizer()
     train_vectors = vectorizer.fit_transform(train_dataset.texts)
 
-    plot_path = report_root / "part1_training.png"
+    plot_path = report_root / "part1_training.svg"
     plot_training_projection(train_vectors, train_dataset.labels, plot_path, train_dataset.titles)
 
     evaluation = evaluate_models(train_dataset, test_dataset)

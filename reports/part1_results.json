@@ -1,5 +1,5 @@
 {
-  "train_plot": "reports/part1_training.png",
+  "train_plot": "reports/part1_training.svg",
   "predictions": {
     "Linear SVM": "Austen:Austen, Baum:Baum, Verne:Verne",
     "Multinomial NB": "Austen:Austen, Baum:Baum, Verne:Verne",

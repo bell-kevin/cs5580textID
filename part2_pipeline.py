@@ -9,7 +9,7 @@ single command:
 
     python part2_pipeline.py
 
-Outputs include PNG visualizations and a JSON summary of the experiment
+Outputs include WebP visualizations and a JSON summary of the experiment
 settings and accuracies.
 """
 
@@ -482,13 +482,13 @@ def run_pipeline(data_dir: Path, report_dir: Path, force_download: bool) -> None
         ("oscar_wilde", AUTHORS["oscar_wilde"][0]),
         ("h_g_wells", AUTHORS["h_g_wells"][0]),
     ]
-    bigram_plot = report_dir / "part2_bigrams.png"
+    bigram_plot = report_dir / "part2_bigrams.svg"
     render_bigram_grid(bigram_books, data_dir, bigram_plot)
 
     vectorizer = build_vectorizer()
     train_vectors = vectorizer.fit_transform(dataset.train_texts)
 
-    overall_plot = report_dir / "part2_overview.png"
+    overall_plot = report_dir / "part2_overview.svg"
     plot_embeddings(train_vectors, dataset.train_labels, overall_plot, "Part 2 Overview (6 authors)")
 
     ordered_authors = compute_author_order(train_vectors, dataset.train_labels)
@@ -501,7 +501,7 @@ def run_pipeline(data_dir: Path, report_dir: Path, force_download: bool) -> None
     similar_scores = evaluate_models(similar_dataset, build_vectorizer())
     different_scores = evaluate_models(different_dataset, build_vectorizer())
 
-    similar_plot = report_dir / "part2_similar.png"
+    similar_plot = report_dir / "part2_similar.svg"
     plot_embeddings(
         build_vectorizer().fit_transform(similar_dataset.train_texts),
         similar_dataset.train_labels,
@@ -509,7 +509,7 @@ def run_pipeline(data_dir: Path, report_dir: Path, force_download: bool) -> None
         "Similar Authors (training set)",
     )
 
-    different_plot = report_dir / "part2_different.png"
+    different_plot = report_dir / "part2_different.svg"
     plot_embeddings(
         build_vectorizer().fit_transform(different_dataset.train_texts),
         different_dataset.train_labels,
