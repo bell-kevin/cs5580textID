@@ -42,6 +42,7 @@ Random Forest & 1.000 \\
 
 \subsection*{Similar authors}
 Selected authors: mark_twain, charles_dickens, h_g_wells.\\
+\textbf{Held-out test books}: mark\_twain (The Prince and the Pauper, id=1837), charles\_dickens (A Christmas Carol, id=786), h\_g\_wells (The First Men in the Moon, id=1599).\\
 \begin{figure}[h]
   \centering
   \includegraphics[width=0.9\linewidth]{reports/part2_similar.svg}
@@ -57,9 +58,12 @@ Logistic Regression & 0.667 \\
 KNN (k=3) & 0.667 \\
 \bottomrule
 \end{tabular}
+\\
+The similar-author accuracies dip because the held-out novels have overlapping adventure themes and shared Victorian diction, so the trigram TF--IDF features struggle to separate them given only four training books per author.
 
 \subsection*{Different authors}
 Selected authors: arthur_conan_doyle, oscar_wilde, louisa_may_alcott.\\
+\textbf{Held-out test books}: arthur\_conan\_doyle (The Lost World, id=108), oscar\_wilde (The Importance of Being Earnest, id=778), louisa\_may\_alcott (Flower Fables, id=3795).\\
 \begin{figure}[h]
   \centering
   \includegraphics[width=0.9\linewidth]{reports/part2_different.svg}
