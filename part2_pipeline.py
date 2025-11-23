@@ -163,10 +163,22 @@ def strip_gutenberg_boilerplate(text: str) -> str:
     start_match = start_pattern.search(text)
     end_match = end_pattern.search(text)
 
-    if start_match and end_match:
+    start_index = None
+    end_index = None
+
+    if start_match:
         start_index = text.find("\n", start_match.end())
         start_index = start_index + 1 if start_index != -1 else start_match.end()
-        return text[start_index:end_match.start()]
+
+    if end_match:
+        end_index = end_match.start()
+
+    if start_index is not None and end_index is not None:
+        return text[start_index:end_index]
+    if start_index is not None:
+        return text[start_index:]
+    if end_index is not None:
+        return text[:end_index]
 
     return text
 
@@ -232,11 +244,34 @@ def plot_embeddings(matrix, labels: Sequence[str], output: Path, title: str) -> 
 
 def tokenize_sentence(text: str, max_words: int = 11) -> List[str]:
     cleaned = strip_gutenberg_boilerplate(text)
-    sentences = re.split(r"(?<=[.!?])\s+", cleaned)
-    for sentence in sentences:
+    sentence_iter = re.finditer(r"[^.!?]+[.!?]", cleaned, re.DOTALL)
+
+    for match in sentence_iter:
+        sentence = match.group()
+        if not re.search(r"[a-z]", sentence):
+            continue
+
         words = re.findall(r"[A-Za-z']+", sentence)
+        uppercase_words = sum(1 for word in words if word.isupper())
+        if uppercase_words >= len(words) * 0.3:
+            continue
+
         if len(words) >= 6:
             return words[:max_words]
+
+    fallback_sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+    for sentence in fallback_sentences:
+        if not re.search(r"[a-z]", sentence):
+            continue
+
+        words = re.findall(r"[A-Za-z']+", sentence)
+        uppercase_words = sum(1 for word in words if word.isupper())
+        if uppercase_words >= len(words) * 0.3:
+            continue
+
+        if len(words) >= 6:
+            return words[:max_words]
+
     return re.findall(r"[A-Za-z']+", cleaned)[:max_words]
 
 
