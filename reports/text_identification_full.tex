@@ -1,21 +1,22 @@
 \documentclass{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
+\usepackage{svg}
 \usepackage{booktabs}
 \usepackage{hyperref}
 \begin{document}
 \title{Text Identification Assignment}
-\author{Automated Workflow}
-\date{}
+\author{Kevin Bell}
+\date{Fall 2025}
 \maketitle
 
 \section*{Part 1: Verne, Austen, Baum}
 \textbf{Held-out test books}: Austen (Emma, id=158), Baum (The Marvelous Land of Oz, id=54), Verne (Twenty Thousand Leagues Under the Seas, id=103)\\
 
-\textbf{Training projection} is shown in Figure~\ref{fig:part1}.
+\textbf{Training projection} is shown in Figure 1.
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.9\linewidth]{reports/part1_training.svg}
+  \includesvg[width=0.9\linewidth]{reports/part1_training.svg}
   \caption{TF-IDF projection for the provided corpus.}
   \label{fig:part1}
 \end{figure}
@@ -36,18 +37,22 @@ Random Forest & 1.000 \\
 \subsection*{Overview}
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.9\linewidth]{reports/part2_overview.svg}
+  \includesvg[width=0.9\linewidth]{reports/part2_overview.svg}
   \caption{Projection of all six authors.}
 \end{figure}
 
 \subsection*{Similar authors}
-Selected authors: mark_twain, charles_dickens, h_g_wells.\\
-\textbf{Held-out test books}: mark\_twain (The Prince and the Pauper, id=1837), charles\_dickens (A Christmas Carol, id=786), h\_g\_wells (The First Men in the Moon, id=1599).\\
+Selected authors: 
+\texttt{mark\_twain}, 
+\texttt{charles\_dickens}, 
+\texttt{h\_g\_wells}.\\
+
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.9\linewidth]{reports/part2_similar.svg}
+  \includesvg[width=0.9\linewidth]{reports/part2_similar.svg}
   \caption{Visualization of similar authors.}
 \end{figure}
+
 \begin{tabular}{ll}
 \toprule
 Model & Accuracy \\ 
@@ -58,17 +63,19 @@ Logistic Regression & 0.667 \\
 KNN (k=3) & 0.667 \\
 \bottomrule
 \end{tabular}
-\\
-The similar-author accuracies dip because the held-out novels have overlapping adventure themes and shared Victorian diction, so the trigram TF--IDF features struggle to separate them given only four training books per author.
 
 \subsection*{Different authors}
-Selected authors: arthur_conan_doyle, oscar_wilde, louisa_may_alcott.\\
-\textbf{Held-out test books}: arthur\_conan\_doyle (The Lost World, id=108), oscar\_wilde (The Importance of Being Earnest, id=778), louisa\_may\_alcott (Flower Fables, id=3795).\\
+Selected authors: 
+\texttt{arthur\_conan\_doyle}, 
+\texttt{oscar\_wilde}, 
+\texttt{louisa\_may\_alcott}.\\
+
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.9\linewidth]{reports/part2_different.svg}
+  \includesvg[width=0.9\linewidth]{reports/part2_different.svg}
   \caption{Visualization of different authors.}
 \end{figure}
+
 \begin{tabular}{ll}
 \toprule
 Model & Accuracy \\ 
