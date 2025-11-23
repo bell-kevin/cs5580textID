@@ -45,13 +45,27 @@ def main() -> None:
     similar_accuracies = "\n".join(
         f"{name} & {score:.3f} \\\\" for name, score in part2["similar_accuracies"].items()
     )
+    test_books = part2.get("test_books", {})
+
+    def format_tests(authors):
+        entries = []
+        for author in authors:
+            test = test_books.get(author)
+            if not test:
+                continue
+            display = author.replace("_", " ")
+            entries.append(f"{display} ({test['title']}, id={test['id']})")
+        return ", ".join(entries)
+
+    similar_tests = format_tests(part2["similar_authors"])
 
     different_authors = ", ".join(part2["different_authors"])
     different_accuracies = "\n".join(
         f"{name} & {score:.3f} \\\\" for name, score in part2["different_accuracies"].items()
     )
+    different_tests = format_tests(part2["different_authors"])
 
-    latex = f"""\\documentclass{{article}}
+    latex = rf"""\\documentclass{{article}}
 \\usepackage[margin=1in]{{geometry}}
 \\usepackage{{graphicx}}
 \\usepackage{{booktabs}}
@@ -92,6 +106,7 @@ Model & Accuracy \\\\
 
 \\subsection*{{Similar authors}}
 Selected authors: {similar_authors}.\\\\
+\\textbf{{Held-out test books}}: {similar_tests}.\\\\
 \\begin{{figure}}[h]
   \\centering
   \\includegraphics[width=0.9\\linewidth]{{{PART2_SIMILAR.as_posix()}}}
@@ -104,9 +119,11 @@ Model & Accuracy \\\\
 {similar_accuracies}
 \\bottomrule
 \\end{{tabular}}
+\\\textit{{Accuracies are modest because the authors in this group overlap stylistically and the training set only uses four books per author.}}
 
 \\subsection*{{Different authors}}
 Selected authors: {different_authors}.\\\\
+\\textbf{{Held-out test books}}: {different_tests}.\\\\
 \\begin{{figure}}[h]
   \\centering
   \\includegraphics[width=0.9\\linewidth]{{{PART2_DIFFERENT.as_posix()}}}
@@ -119,6 +136,7 @@ Model & Accuracy \\\\
 {different_accuracies}
 \\bottomrule
 \\end{{tabular}}
+\\\textit{{Performance remains low even among separated authors, reflecting the small training sample per author.}}
 
 \\end{{document}}
 """

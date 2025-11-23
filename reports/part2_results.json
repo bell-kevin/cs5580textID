@@ -65,5 +65,31 @@
       34994,
       3795
     ]
+  },
+  "test_books": {
+    "charles_dickens": {
+      "id": 786,
+      "title": "A Christmas Carol"
+    },
+    "mark_twain": {
+      "id": 1837,
+      "title": "The Prince and the Pauper"
+    },
+    "oscar_wilde": {
+      "id": 778,
+      "title": "The Importance of Being Earnest"
+    },
+    "arthur_conan_doyle": {
+      "id": 108,
+      "title": "The Lost World"
+    },
+    "h_g_wells": {
+      "id": 1599,
+      "title": "The First Men in the Moon"
+    },
+    "louisa_may_alcott": {
+      "id": 3795,
+      "title": "Flower Fables"
+    }
   }
 }
