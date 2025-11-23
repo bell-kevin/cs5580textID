@@ -455,6 +455,11 @@ def evaluate_models(dataset: Dataset, vectorizer: TfidfVectorizer) -> Dict[str, 
 
 
 def summarize_results(similar: ExperimentResult, different: ExperimentResult, output: Path) -> None:
+    test_books = {
+        author: {"id": books[TRAINING_BOOKS][0], "title": books[TRAINING_BOOKS][1]}
+        for author, books in AUTHORS.items()
+    }
+
     summary = {
         "similar_authors": similar.authors,
         "similar_accuracies": similar.accuracies,
@@ -462,6 +467,7 @@ def summarize_results(similar: ExperimentResult, different: ExperimentResult, ou
         "different_accuracies": different.accuracies,
         "training_books_per_author": TRAINING_BOOKS,
         "book_ids": {author: [book_id for book_id, _ in books] for author, books in AUTHORS.items()},
+        "test_books": test_books,
     }
 
     output.parent.mkdir(parents=True, exist_ok=True)
