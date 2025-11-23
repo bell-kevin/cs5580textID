@@ -251,15 +251,15 @@ def draw_brace(ax, start: float, end: float, y: float, height: float, upward: bo
     inner = width * 0.08
 
     verts = [
-        (start, y),
-        (start, y + height * 0.55),
-        (start + curl, y + height),
-        (mid - inner, y + height),
-        (mid, y + height * 0.65),
-        (mid + inner, y + height),
-        (end - curl, y + height),
-        (end, y + height * 0.55),
-        (end, y),
+        (start, y),  # starting point
+        (start, y + height * 0.55),  # control for first curve
+        (start + curl, y + height),  # end of first curve
+        (mid - inner, y + height),  # control for second curve
+        (mid, y + height * 0.65),  # end of second curve (center pinch)
+        (mid + inner, y + height),  # control for third curve
+        (end - curl, y + height),  # end of third curve
+        (end, y + height * 0.55),  # control for final curl
+        (end, y),  # end point
     ]
 
     codes = [
@@ -271,7 +271,7 @@ def draw_brace(ax, start: float, end: float, y: float, height: float, upward: bo
         MplPath.CURVE3,
         MplPath.CURVE3,
         MplPath.CURVE3,
-        MplPath.LINETO,
+        MplPath.CURVE3,
     ]
 
     brace = PathPatch(
